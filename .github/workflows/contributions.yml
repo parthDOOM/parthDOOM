@@ -1,0 +1,33 @@
+name: contributions
+
+# Redraws assets/contributions.svg, the last year's contributions of both
+# accounts added together, once a day and on demand.
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Draw the graph
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/contributions.py assets/contributions.svg parthDOOM parthiv0302
+      - name: Commit if it changed
+        run: |
+          git diff --quiet assets/contributions.svg && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/contributions.svg
+          git commit -m "Redraw contribution graph"
+          git push
